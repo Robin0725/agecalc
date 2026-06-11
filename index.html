@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgeCalc — Free Online Age Calculator: Exact Age, Next Birthday, Zodiac Signs.</title>
+<meta name="description" content="Free online age calculator. Exact age in years, months and days, next birthday countdown, star sign and Chinese zodiac — instantly in your browser, no upload.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f7fb;--panel:#ffffff;--border:#dee4f0;--text:#1a2235;--muted:#69748e;--accent:#db2777;--green:#16a34a}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;line-height:1.55}
+header{position:sticky;top:0;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:50}
+.hwrap{max-width:960px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:19px;color:var(--text);text-decoration:none}
+.logo span{color:var(--accent)}
+.pill{font-size:12px;font-weight:600;color:var(--accent);background:#fdeaf3;border:1px solid #f9cfe2;padding:4px 10px;border-radius:99px}
+.hero{text-align:center;padding:36px 20px 8px;max-width:780px;margin:0 auto}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.2;letter-spacing:-.5px}
+.hero p{color:var(--muted);margin-top:10px;font-size:16px}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 6px 24px rgba(20,30,60,.06)}
+.inrow{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select{padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:15px;color:var(--text);font-family:inherit;background:#fff}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(219,39,119,.12)}
+.ymd{display:flex;gap:8px}
+.ymd input{width:84px;text-align:center}
+.orsep{color:var(--muted);font-size:13px;font-weight:600;padding-bottom:13px}
+.err{color:#dc2626;font-size:13px;margin-top:10px;min-height:18px}
+.bigcard{margin-top:18px;padding:26px;background:linear-gradient(135deg,#fdeaf3,#fdf2f8);border:1px solid #f9cfe2;border-radius:14px;text-align:center}
+.bignum{font-size:clamp(28px,5.5vw,44px);font-weight:800;color:var(--accent);line-height:1.2}
+.biglabel{font-size:15px;color:var(--muted);margin-top:4px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:12.5px;color:var(--muted)}
+.zrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.zbadge{background:#fff;border:1px solid var(--border);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600}
+.note{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--text);font-family:inherit;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#be185d;color:#fff}
+.copyrow{text-align:center;margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cmp{margin-top:22px;border-top:1px dashed var(--border);padding-top:18px}
+.cmp h3{font-size:16px;margin-bottom:10px}
+#cmpResult{margin-top:14px;padding:16px;background:#fdf2f8;border:1px solid #f9cfe2;border-radius:12px;font-size:15px;display:none}
+#cmpResult b{color:var(--accent)}
+h2{font-size:20px;margin:30px 0 12px}
+.faq details{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.faq summary{font-weight:600;cursor:pointer;font-size:15px}
+.faq p{color:var(--muted);margin-top:8px;font-size:14px}
+footer{border-top:1px solid var(--border);margin-top:50px;padding:30px 20px 40px;text-align:center}
+.flinks{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;max-width:840px;margin:12px auto 0}
+.flinks a{color:var(--muted);font-size:13px;text-decoration:none}
+.flinks a:hover{color:var(--accent);text-decoration:underline}
+.fnote{color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:600px){.field input[type=date]{width:100%}.field{width:100%}.ymd input{flex:1;width:auto}.orsep{display:none}}
+</style>
+</head>
+<body>
+<header><div class="hwrap"><a class="logo" href="./">Age<span>Calc</span></a><span class="pill">100% free · no signup</span></div></header>
+
+<section class="hero">
+<h1>Age Calculator — How Old Am I Exactly?</h1>
+<p>Enter your birthday to get your exact age in years, months and days, your next birthday countdown, star sign and Chinese zodiac — instantly, in your browser.</p>
+</section>
+
+<main class="wrap">
+<div class="card">
+<div class="inrow">
+<div class="field"><label for="dob">Date of birth</label><input type="date" id="dob"></div>
+<div class="orsep">or type it:</div>
+<div class="field"><label>Year / Month / Day</label>
+<div class="ymd">
+<input type="number" id="yIn" placeholder="1990" min="1900" max="2100" aria-label="Birth year">
+<input type="number" id="mIn" placeholder="6" min="1" max="12" aria-label="Birth month">
+<input type="number" id="dIn" placeholder="15" min="1" max="31" aria-label="Birth day">
+</div>
+</div>
+</div>
+<div class="err" id="errMsg"></div>
+
+<div class="bigcard" id="resCard" style="display:none">
+<div class="bignum" id="ageBig">—</div>
+<div class="biglabel">exact age today</div>
+<div class="statgrid">
+<div class="stat"><b id="stMonths">—</b><span>total months</span></div>
+<div class="stat"><b id="stWeeks">—</b><span>total weeks</span></div>
+<div class="stat"><b id="stDays">—</b><span>total days</span></div>
+<div class="stat"><b id="stHours">—</b><span>total hours</span></div>
+</div>
+<div class="statgrid" style="grid-template-columns:1fr">
+<div class="stat"><b id="stNextBday">—</b><span>next birthday</span></div>
+</div>
+<div class="zrow">
+<span class="zbadge" id="zWest">—</span>
+<span class="zbadge" id="zChina">—</span>
+</div>
+<div class="note" id="bdayNote"></div>
+</div>
+
+<div class="cmp">
+<h3>Compare with another person (optional)</h3>
+<div class="inrow">
+<div class="field"><label for="dob2">Their date of birth</label><input type="date" id="dob2"></div>
+<button class="btn" id="clearCmp" type="button">Clear</button>
+</div>
+<div id="cmpResult"></div>
+</div>
+
+<div class="copyrow"><button class="btn primary" id="copyBtn">Copy summary</button></div>
+</div>
+
+<section class="faq" style="margin-top:40px">
+<h2>Frequently asked questions</h2>
+<details><summary>How is my exact age calculated?</summary><p>AgeCalc counts full calendar years from your birthday, then full months, then the remaining days. Month lengths and leap years are respected, so the result matches how people normally state their age.</p></details>
+<details><summary>What if I was born on February 29?</summary><p>You still age normally! In non-leap years your birthday countdown points to February 28, and in leap years to the real February 29. Your exact age is computed correctly either way.</p></details>
+<details><summary>How does the age difference calculator work?</summary><p>Enter a second date of birth in the compare section and you will see the exact gap in years, months and days, plus the total day difference and who is older.</p></details>
+<details><summary>How is my Chinese zodiac sign determined?</summary><p>It is based on your birth year in the 12-year cycle (Rat, Ox, Tiger, and so on). Note that the traditional cycle changes at Chinese New Year (late January or February), so if you were born in January or early February your sign may belong to the previous year.</p></details>
+<details><summary>Is this age calculator private?</summary><p>Yes. Everything is calculated locally in your browser with JavaScript. Your birthday is never uploaded, stored or shared — close the tab and it is gone.</p></details>
+</section>
+</main>
+
+<footer>
+<div style="font-weight:700;font-size:14px">More free tools</div>
+<div class="flinks">
+<a href="https://robin0725.github.io/subkit/" target="_blank">SubKit — fix subtitle timing</a>
+<a href="https://robin0725.github.io/foreverqr/" target="_blank">ForeverQR — permanent QR codes</a>
+<a href="https://robin0725.github.io/fillsign/" target="_blank">FillSign — fill &amp; sign PDFs</a>
+<a href="https://robin0725.github.io/shotgloss/" target="_blank">ShotGloss — polish screenshots</a>
+<a href="https://robin0725.github.io/datediffer/" target="_blank">DateDiffer — date calculator</a>
+<a href="https://robin0725.github.io/unitswap/" target="_blank">UnitSwap — unit converter</a>
+<a href="https://robin0725.github.io/loanlite/" target="_blank">LoanLite — loan calculator</a>
+<a href="https://robin0725.github.io/tipsplit/" target="_blank">TipSplit — tip calculator</a>
+<a href="https://robin0725.github.io/passforge/" target="_blank">PassForge — password generator</a>
+<a href="https://robin0725.github.io/invoicemint/" target="_blank">InvoiceMint — invoice maker</a>
+</div>
+<div class="fnote">&copy; 2026 · Runs entirely in your browser. Your files never leave your device.</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+function track(n,d){try{window.PFB&&window.PFB.action(n,d);}catch(e){}}
+var MS=86400000;
+var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var CN=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+var CNE=['🐀','🐂','🐅','🐇','🐉','🐍','🐎','🐐','🐒','🐓','🐕','🐖'];
+/* western zodiac: [end month(1-12), end day, name, emoji] — ranges in order from Jan */
+var ZW=[[1,19,'Capricorn','♑'],[2,18,'Aquarius','♒'],[3,20,'Pisces','♓'],[4,19,'Aries','♈'],[5,20,'Taurus','♉'],[6,20,'Gemini','♊'],[7,22,'Cancer','♋'],[8,22,'Leo','♌'],[9,22,'Virgo','♍'],[10,22,'Libra','♎'],[11,21,'Scorpio','♏'],[12,21,'Sagittarius','♐'],[12,31,'Capricorn','♑']];
+
+var dob=document.getElementById('dob'),yIn=document.getElementById('yIn'),mIn=document.getElementById('mIn'),dIn=document.getElementById('dIn');
+var dob2=document.getElementById('dob2'),errMsg=document.getElementById('errMsg');
+var calcTimer=null,lastSummary='';
+
+function pad(n){return n<10?'0'+n:''+n;}
+function toISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parseISO(s){
+if(!s)return null;
+var p=s.split('-');
+var d=new Date(+p[0],+p[1]-1,+p[2]);
+return isNaN(d.getTime())?null:d;
+}
+function utc(d){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());}
+function fmtDate(d){return MO[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+function nfmt(n){return n.toLocaleString('en-US');}
+function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0;}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function addMonthsClamped(d,n){
+var y=d.getFullYear(),m=d.getMonth()+n,day=d.getDate();
+var ny=y+Math.floor(m/12),nm=((m%12)+12)%12;
+return new Date(ny,nm,Math.min(day,daysInMonth(ny,nm)));
+}
+function ymdDiff(a,b){ /* a <= b */
+var months=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());
+if(b.getDate()<a.getDate())months--;
+if(months<0)months=0;
+var anchor=addMonthsClamped(a,months);
+var d=Math.round((utc(b)-utc(anchor))/MS);
+if(d<0)d=0;
+return{y:Math.floor(months/12),m:months%12,d:d,months:months};
+}
+function westernZodiac(m,d){ /* m 1-12 */
+for(var i=0;i<ZW.length;i++){
+if(m<ZW[i][0]||(m===ZW[i][0]&&d<=ZW[i][1]))return ZW[i][2]+' '+ZW[i][3];
+}
+return ZW[0][2];
+}
+function chineseZodiac(y){
+var i=((y-4)%12+12)%12;
+return CN[i]+' '+CNE[i];
+}
+function nextBirthday(birth,today){
+var bm=birth.getMonth(),bd=birth.getDate();
+function target(y){
+if(bm===1&&bd===29&&!isLeap(y))return new Date(y,1,28); /* Feb 29 -> Feb 28 in non-leap */
+return new Date(y,bm,bd);
+}
+var t=target(today.getFullYear());
+if(utc(t)<utc(today))t=target(today.getFullYear()+1);
+return t;
+}
+
+/* ---- input sync (two-way) ---- */
+var syncing=false;
+function syncFromDate(){
+if(syncing)return;syncing=true;
+var d=parseISO(dob.value);
+if(d){yIn.value=d.getFullYear();mIn.value=d.getMonth()+1;dIn.value=d.getDate();}
+syncing=false;
+}
+function syncFromYMD(){
+if(syncing)return;syncing=true;
+var y=parseInt(yIn.value,10),m=parseInt(mIn.value,10),d=parseInt(dIn.value,10);
+if(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31){
+if(d<=daysInMonth(y,m-1)){dob.value=y+'-'+pad(m)+'-'+pad(d);errMsg.textContent='';}
+else{errMsg.textContent='That day does not exist in '+MO[m-1]+' '+y+'.';syncing=false;return false;}
+}
+syncing=false;
+return true;
+}
+
+/* ---- main calculation ---- */
+function calc(fire){
+errMsg.textContent='';
+var card=document.getElementById('resCard');
+var birth=parseISO(dob.value);
+var now=new Date();
+if(!birth){card.style.display='none';lastSummary='';return;}
+if(utc(birth)>utc(now)){card.style.display='none';errMsg.textContent='That birthday is in the future — pick a past date.';lastSummary='';return;}
+card.style.display='block';
+var diff=ymdDiff(birth,now);
+var totalDays=Math.round((utc(now)-utc(birth))/MS);
+var totalHours=Math.floor((now.getTime()-birth.getTime())/3600000);
+document.getElementById('ageBig').textContent=diff.y+' years, '+diff.m+' months, '+diff.d+' days';
+document.getElementById('stMonths').textContent=nfmt(diff.months);
+document.getElementById('stWeeks').textContent=nfmt(Math.floor(totalDays/7));
+document.getElementById('stDays').textContent=nfmt(totalDays);
+document.getElementById('stHours').textContent=nfmt(totalHours);
+var nb=nextBirthday(birth,now);
+var nbDays=Math.round((utc(nb)-utc(now))/MS);
+var nbEl=document.getElementById('stNextBday');
+var note=document.getElementById('bdayNote');
+if(nbDays===0){
+nbEl.textContent='🎂 Today! Happy birthday!';
+note.textContent='';
+}else{
+nbEl.textContent='in '+nbDays+' day'+(nbDays===1?'':'s')+' — '+WD[nb.getDay()]+', '+fmtDate(nb);
+note.textContent=(birth.getMonth()===1&&birth.getDate()===29&&!isLeap(nb.getFullYear()))?'Born on Feb 29 — in non-leap years the countdown points to Feb 28.':'';
+}
+var zw=westernZodiac(birth.getMonth()+1,birth.getDate()),zc=chineseZodiac(birth.getFullYear());
+document.getElementById('zWest').textContent=zw;
+document.getElementById('zChina').textContent='Year of the '+zc;
+lastSummary='Age: '+diff.y+' years, '+diff.m+' months, '+diff.d+' days ('+nfmt(totalDays)+' days total). Next birthday: '+(nbDays===0?'today!':'in '+nbDays+' days ('+WD[nb.getDay()]+', '+fmtDate(nb)+')')+'. Star sign: '+zw.replace(/\s\S+$/,'')+'. Chinese zodiac: '+zc.replace(/\s\S+$/,'')+'.';
+compare(false);
+if(fire){
+clearTimeout(calcTimer);
+calcTimer=setTimeout(function(){track('calc');},600);
+}
+}
+
+/* ---- compare ---- */
+function compare(fire){
+var box=document.getElementById('cmpResult');
+var a=parseISO(dob.value),b=parseISO(dob2.value);
+if(!a||!b){box.style.display='none';return;}
+box.style.display='block';
+var older=a<=b?'You are older':'They are older';
+var lo=a<=b?a:b,hi=a<=b?b:a;
+var d=ymdDiff(lo,hi);
+var totalDays=Math.round((utc(hi)-utc(lo))/MS);
+if(totalDays===0){box.innerHTML='<b>Same birthday!</b> You were born on the exact same day.';}
+else{
+box.innerHTML='';
+var b1=document.createElement('b');b1.textContent=older+' by '+d.y+' years, '+d.m+' months, '+d.d+' days';
+box.appendChild(b1);
+box.appendChild(document.createTextNode(' — a gap of '+nfmt(totalDays)+' days in total.'));
+}
+lastSummary+=' Age difference: '+d.y+'y '+d.m+'m '+d.d+'d ('+nfmt(totalDays)+' days).';
+if(fire)track('compare_used');
+}
+
+dob.addEventListener('change',function(){syncFromDate();calc(true);});
+[yIn,mIn,dIn].forEach(function(el){
+el.addEventListener('input',function(){if(syncFromYMD()!==false)calc(true);});
+});
+dob2.addEventListener('change',function(){
+calc(false); /* recomputes summary and compare box */
+if(parseISO(dob2.value)&&parseISO(dob.value))track('compare_used');
+});
+document.getElementById('clearCmp').addEventListener('click',function(){
+dob2.value='';
+document.getElementById('cmpResult').style.display='none';
+calc(false);
+});
+
+document.getElementById('copyBtn').addEventListener('click',function(){
+if(!lastSummary)return;
+var b=this;
+var done=function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy summary';},1400);track('copy');};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastSummary).then(done,function(){fallbackCopy(lastSummary);done();});}
+else{fallbackCopy(lastSummary);done();}
+});
+function fallbackCopy(t){
+var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';
+document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();
+}
+
+/* sensible default: 25 years ago today */
+var now=new Date();
+dob.value=toISO(new Date(now.getFullYear()-25,now.getMonth(),Math.min(now.getDate(),daysInMonth(now.getFullYear()-25,now.getMonth()))));
+syncFromDate();
+calc(false);
+})();
+</script>
+
+<script>
+/* PulseFB v1 — embedded friction & feedback tracker. No backend, no cookies, privacy-friendly.
+   Inline this entire script at the end of <body>, replacing the repo placeholder with "Robin0725/agecalc".
+   Key features:
+   - rage-click detection (3+ clicks in same spot within 800ms = user is stuck there)
+   - dead-click detection (click on non-interactive area that changed nothing)
+   - JS error capture
+   - key-action funnel via PFB.action('name', {...})
+   - events kept in localStorage ring buffer (last 600)
+   - rage click -> gentle nudge bar -> prefilled GitHub issue WITH auto-diagnostics attached
+   - floating "Feedback" button -> same prefilled issue
+   - owner dashboard: open page with ?debug=1 to see per-element click counts, rage hotspots, funnel
+*/
+(function () {
+  var REPO = 'Robin0725/agecalc';
+  var KEY = 'pfb_v1';
+  var MAX = 600;
+  var buf = [];
+  try { buf = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { buf = []; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(buf.slice(-MAX))); } catch (e) {} }
+  function log(type, data) {
+    var ev = { t: Date.now(), type: type };
+    if (data) for (var k in data) ev[k] = data[k];
+    buf.push(ev); save();
+  }
+  function sel(el) {
+    if (!el || el === document || el === document.documentElement) return 'page';
+    var s = (el.tagName || '?').toLowerCase();
+    if (el.id) return s + '#' + el.id;
+    if (el.className && typeof el.className === 'string' && el.className.trim())
+      s += '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.');
+    var txt = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+    return txt ? s + '"' + txt + '"' : s;
+  }
+
+  log('pageview', { w: innerWidth, h: innerHeight, ref: document.referrer.slice(0, 60) });
+
+  /* clicks + rage + dead */
+  var recent = [];
+  document.addEventListener('click', function (e) {
+    var now = Date.now();
+    var interactive = e.target.closest('button,a,input,select,textarea,label,[role="button"],summary,[contenteditable]');
+    var target = interactive || e.target;
+    log('click', { el: sel(target), x: e.clientX, y: e.clientY });
+
+    recent = recent.filter(function (c) { return now - c.t < 800 && Math.hypot(c.x - e.clientX, c.y - e.clientY) < 30; });
+    recent.push({ t: now, x: e.clientX, y: e.clientY });
+    if (recent.length >= 3) {
+      log('rage', { el: sel(target), x: e.clientX, y: e.clientY, n: recent.length });
+      recent = [];
+      nudge(sel(target));
+    }
+    if (!interactive) {
+      var before = document.body.innerHTML.length;
+      setTimeout(function () {
+        if (Math.abs(document.body.innerHTML.length - before) < 3) log('deadclick', { el: sel(e.target) });
+      }, 600);
+    }
+  }, true);
+
+  window.addEventListener('error', function (e) {
+    log('jserror', { msg: String(e.message || e).slice(0, 140) });
+  });
+
+  /* public API: PFB.action('compress_done', {kb: 120}) */
+  window.PFB = {
+    action: function (name, data) { var d = data || {}; d.name = name; log('action', d); },
+    log: log
+  };
+
+  /* prefilled GitHub issue = feedback channel (works on any device, no backend) */
+  function openIssue(title) {
+    var lines = buf.slice(-25).map(function (e) { return JSON.stringify(e); }).join('\n');
+    var body = 'What were you trying to do?\n\n(write here)\n\n---\nAuto-diagnostics (recent events):\n```\n' + lines + '\n```';
+    var url = 'https://github.com/' + REPO + '/issues/new?title=' +
+      encodeURIComponent('[feedback] ' + title) + '&body=' + encodeURIComponent(body).slice(0, 6000);
+    window.open(url, '_blank');
+  }
+
+  /* rage nudge bar */
+  var nudged = false;
+  function nudge(el) {
+    if (nudged) return; nudged = true;
+    log('nudge_shown', { el: el });
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#1a2235;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:99999;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw';
+    bar.innerHTML = 'Something not working there? <button style="background:#7c3aed;color:#fff;border:0;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px">Tell us</button><button style="background:none;border:0;color:#9aa3b8;cursor:pointer;font-size:13px">Dismiss</button>';
+    var btns = bar.querySelectorAll('button');
+    btns[0].onclick = function () { log('nudge_report', { el: el }); openIssue('Stuck on: ' + el); bar.remove(); };
+    btns[1].onclick = function () { log('nudge_dismiss', { el: el }); bar.remove(); };
+    document.body.appendChild(bar);
+    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 15000);
+  }
+
+  /* floating feedback button */
+  var fb = document.createElement('button');
+  fb.textContent = '💬 Feedback';
+  fb.setAttribute('aria-label', 'Send feedback');
+  fb.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99998;background:#fff;border:1px solid #dee4f0;border-radius:99px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(20,30,60,.12);color:#1a2235';
+  fb.onclick = function () { log('feedback_open', {}); openIssue('User feedback'); };
+  document.body.appendChild(fb);
+
+  /* ?debug=1 owner dashboard */
+  if (/[?&]debug=1/.test(location.search)) {
+    var agg = { pageview: 0, click: {}, rage: {}, deadclick: {}, jserror: {}, action: {} };
+    buf.forEach(function (e) {
+      if (e.type === 'pageview') agg.pageview++;
+      else if (e.type === 'click') agg.click[e.el] = (agg.click[e.el] || 0) + 1;
+      else if (e.type === 'rage') agg.rage[e.el] = (agg.rage[e.el] || 0) + 1;
+      else if (e.type === 'deadclick') agg.deadclick[e.el] = (agg.deadclick[e.el] || 0) + 1;
+      else if (e.type === 'jserror') agg.jserror[e.msg] = (agg.jserror[e.msg] || 0) + 1;
+      else if (e.type === 'action') agg.action[e.name] = (agg.action[e.name] || 0) + 1;
+    });
+    function rows(obj, color) {
+      return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; }).slice(0, 12)
+        .map(function (k) { return '<tr><td style="padding:3px 8px;color:' + (color || '#1a2235') + '">' + k.replace(/</g, '&lt;') + '</td><td style="padding:3px 8px;text-align:right;font-weight:700">' + obj[k] + '</td></tr>'; }).join('') || '<tr><td style="padding:3px 8px;color:#9aa3b8">none</td></tr>';
+    }
+    var panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;top:10px;right:10px;width:340px;max-height:86vh;overflow:auto;background:#fff;border:1px solid #dee4f0;border-radius:14px;box-shadow:0 12px 40px rgba(20,30,60,.2);z-index:100000;font-size:12px;padding:14px;color:#1a2235;font-family:ui-monospace,Menlo,monospace';
+    panel.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px">PulseFB — this device (' + buf.length + ' events, ' + agg.pageview + ' visits)</div>' +
+      '<div style="font-weight:700;color:#dc2626;margin-top:8px">🔥 Rage clicks (problem spots)</div><table>' + rows(agg.rage, '#dc2626') + '</table>' +
+      '<div style="font-weight:700;color:#d97706;margin-top:8px">💀 Dead clicks</div><table>' + rows(agg.deadclick, '#d97706') + '</table>' +
+      '<div style="font-weight:700;margin-top:8px">🖱 Top clicked</div><table>' + rows(agg.click) + '</table>' +
+      '<div style="font-weight:700;margin-top:8px">⚡ Key actions</div><table>' + rows(agg.action, '#16a34a') + '</table>' +
+      '<div style="font-weight:700;color:#dc2626;margin-top:8px">🐞 JS errors</div><table>' + rows(agg.jserror, '#dc2626') + '</table>' +
+      '<div style="margin-top:10px;display:flex;gap:8px">' +
+      '<button id="pfbExp" style="flex:1;padding:6px;border:1px solid #dee4f0;border-radius:8px;background:#f5f7fb;cursor:pointer">Export JSON</button>' +
+      '<button id="pfbClr" style="flex:1;padding:6px;border:1px solid #dee4f0;border-radius:8px;background:#f5f7fb;cursor:pointer">Clear</button></div>';
+    document.body.appendChild(panel);
+    panel.querySelector('#pfbExp').onclick = function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(buf, null, 1)], { type: 'application/json' }));
+      a.download = 'pulsefb-events.json'; a.click();
+    };
+    panel.querySelector('#pfbClr').onclick = function () { localStorage.removeItem(KEY); location.reload(); };
+  }
+})();
+</script>
+</body>
+</html>
